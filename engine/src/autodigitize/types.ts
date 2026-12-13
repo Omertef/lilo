@@ -58,6 +58,14 @@ export interface AutoDigitizeOptions {
   fabric?: FabricInput;
   /** The three settings above as one object (what the UI passes). Wins over the individual fields. */
   setup?: SewingSetupInput;
+  /**
+   * "colour" = areas become fills / satins (the classic auto-digitize). "lineart" = every line of a
+   * drawing becomes a running stitch along its centre (see `lineart.ts`). "auto" (default) picks
+   * line art when the picture is thin dark lines on a plain page. Unset = "colour".
+   */
+  style?: "auto" | "colour" | "lineart";
+  /** Line-art settings (run type, stitch length, threshold...). */
+  lineArt?: Partial<import("./lineart").LineArtOptions>;
 }
 
 export const DEFAULT_AUTODIGITIZE_OPTIONS: AutoDigitizeOptions = {

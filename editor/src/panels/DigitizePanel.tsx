@@ -52,6 +52,60 @@ export function DigitizePanel({ onOpen, children }: { onOpen: () => void; childr
         <span className="muted small">{source ? source.name : "or drop PNG / JPG / WEBP / SVG (or a stitch file like PES) on the canvas"}</span>
       </div>
 
+      <div className="field" role="group" aria-label="Style">
+        <span className="field-row">Style</span>
+        <div className="segmented">
+          {(
+            [
+              ["auto", "Auto"],
+              ["colour", "Colour"],
+              ["lineart", "Line art"],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} className={options.style === v ? "active" : ""} aria-pressed={options.style === v} onClick={() => actions.setOptions({ style: v })}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <span className="muted small">
+          {options.style === "auto"
+            ? "Line drawings are sewn as runs along each line; other pictures get fills."
+            : options.style === "lineart"
+              ? "Every line becomes a running stitch along its centre. No fills."
+              : "Areas become fills and satin columns."}
+        </span>
+      </div>
+
+      {options.style !== "colour" && (
+        <>
+          <div className="field" role="group" aria-label="Line stitch">
+            <span className="field-row">Line stitch</span>
+            <div className="segmented">
+              <button className={options.lineRunType === "single" ? "active" : ""} aria-pressed={options.lineRunType === "single"} onClick={() => actions.setOptions({ lineRunType: "single" })}>
+                Single run
+              </button>
+              <button className={options.lineRunType === "triple" ? "active" : ""} aria-pressed={options.lineRunType === "triple"} onClick={() => actions.setOptions({ lineRunType: "triple" })}>
+                Triple (bean)
+              </button>
+            </div>
+          </div>
+          <label className="field">
+            <span className="field-row">
+              Stitch length <output>{options.lineStitchMm} mm</output>
+            </span>
+            <input
+              type="range"
+              min={1.2}
+              max={4}
+              step={0.1}
+              value={options.lineStitchMm}
+              aria-label="Line stitch length"
+              onChange={(e) => actions.setOptions({ lineStitchMm: Number(e.target.value) })}
+            />
+          </label>
+        </>
+      )}
+
       <label className="field" data-tour="digitize-colours">
         <span className="field-row">
           Colours <output>{options.colors}</output> <Hint id="digitize.colours" />

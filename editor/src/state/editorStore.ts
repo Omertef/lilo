@@ -81,6 +81,12 @@ export interface DigitizeUiOptions {
   fabric: FabricId;
   /** Snap colours to My Threads first (the brand above is the fallback when the shelf is empty). */
   useMyThreads: boolean;
+  /** Auto = line art when the picture is a line drawing; Colour = fills/satins; Line art = runs along every line. */
+  style: "auto" | "colour" | "lineart";
+  /** Line art: single run or triple (bean). */
+  lineRunType: "single" | "triple";
+  /** Line art: stitch length (mm). */
+  lineStitchMm: number;
 }
 
 export const DEFAULT_UI_OPTIONS: DigitizeUiOptions = {
@@ -95,6 +101,9 @@ export const DEFAULT_UI_OPTIONS: DigitizeUiOptions = {
   threadWeight: 40,
   fabric: "suiting",
   useMyThreads: false,
+  style: "auto",
+  lineRunType: "single",
+  lineStitchMm: 2,
 };
 
 export type Status = { kind: "idle" } | { kind: "working"; stage: string } | { kind: "error"; message: string };
@@ -273,6 +282,8 @@ export function toEngineOptions(o: DigitizeUiOptions, shelf: Shelf = getShelf())
     minRegionMm2: o.minRegionMm2,
     removeBackground: o.removeBackground,
     setup: { quality: o.quality, threadWeight: o.threadWeight, fabric: o.fabric },
+    style: o.style ?? "auto",
+    lineArt: { runType: o.lineRunType ?? "single", stitchLengthMm: o.lineStitchMm ?? 2 },
   };
 }
 

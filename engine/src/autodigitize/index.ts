@@ -17,6 +17,8 @@ import {
 } from "./types";
 
 export * from "./types";
+export { autoDigitizeLineArt, looksLikeLineArt, DEFAULT_LINEART_OPTIONS, type LineArtOptions, type LineRunType } from "./lineart";
+import { autoDigitizeLineArt, looksLikeLineArt } from "./lineart";
 export { initVtracer, isVtracerInitialised } from "./trace";
 export { regionsToDesign, regionsTransform, RUN_MAX_WIDTH_MM, SATIN_MAX_WIDTH_MM, type UnitsToMm } from "./cleanup";
 export { parseSvgDocument } from "./svg";
@@ -53,6 +55,20 @@ export async function autoDigitize(
   onProgress?: ProgressCallback,
 ): Promise<AutoDigitizeResult> {
   const { o, threads } = resolve(options);
+  const style = o.style ?? "colour"; // the editor sends "auto"; engine callers keep the classic behaviour
+  if (style === "lineart" || (style === "auto" && looksLikeLineArt(image))) {
+    const result = autoDigitizeLineArt(image, {
+      ...o.lineArt,
+      widthMm: o.widthMm,
+      heightMm: o.heightMm,
+      threads: o.threads,
+      catalogueId: o.catalogueId,
+    });
+    if (o.hoop) result.design.hoop = o.hoop;
+    onProgress?.({ stage: "cleanup", design: result.design });
+    onProgress?.({ stage: "done", design: result.design });
+    return result;
+  }
   await initStitch(); // loads the straight-skeleton WASM used for satin/run centre lines
 
   const small = downscale(image, o.maxImageSide);
