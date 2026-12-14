@@ -53,6 +53,9 @@ function tinyPlan(): StitchPlan {
   };
 }
 
+/** Offset of the PEC block, stored little-endian at bytes 8..11 of a PES. */
+const pecOffset = (b: Uint8Array) => b[8] | (b[9] << 8) | (b[10] << 16) | (b[11] << 24);
+
 describe("PES writer + reader", () => {
   const bytes = writePes(tinyPlan(), { label: "tiny.pes" });
   const back = readPes(bytes);
@@ -62,11 +65,11 @@ describe("PES writer + reader", () => {
     expect(back.label).toBe("tiny");
     expect(back.pecIndices).toEqual([2, 5]); // Blue -> slot 2, Red -> slot 5
     expect(back.colors.map((c) => c.name)).toEqual(["Blue", "Red"]);
-    expect(bytes[22 + 48]).toBe(1); // colour count - 1
+    expect(bytes[pecOffset(bytes) + 48]).toBe(1); // colour count - 1
   });
 
   it("has exactly the expected length: header + 512 + stitch block + (colours+1) thumbnails", () => {
-    const pec = 22;
+    const pec = pecOffset(bytes);
     const blockLength = bytes[pec + 512 + 2] | (bytes[pec + 512 + 3] << 8) | (bytes[pec + 512 + 4] << 16);
     expect(bytes.length).toBe(pec + 512 + blockLength + 3 * 228);
     expect(bytes[pec + 512 + blockLength - 1]).toBe(0xff);
@@ -139,7 +142,7 @@ describe("PEC short/long form boundary", () => {
 describe("PEC stitch-block header (20 bytes)", () => {
   const plan = tinyPlan(); // needle bbox x -5..5, y -5..5 mm
   const bytes = writePes(plan, { label: "tiny.pes" });
-  const blockStart = 22 + 512;
+  const blockStart = pecOffset(bytes) + 512;
 
   /** Independent PEC stream decoder (does not use read.ts). Returns absolute 0.1 mm coords. */
   function decodeAt(from: number) {
@@ -194,9 +197,18 @@ describe("PEC stitch-block header (20 bytes)", () => {
   });
 
   it("still reads old Lilo v1.0/v1.1 files with a 16-byte header", () => {
-    const old = new Uint8Array(bytes.length - 4);
-    old.set(bytes.subarray(0, blockStart + 16), 0);
-    old.set(bytes.subarray(blockStart + 20), blockStart + 16);
+    // old Lilo files: truncated PES (PEC at 22) with a 16-byte stitch-block header
+    const pec = pecOffset(bytes);
+    const trunc = new Uint8Array(22 + bytes.length - pec);
+    trunc.set(bytes.subarray(0, 8), 0);
+    trunc.set([0x16, 0, 0, 0], 8);
+    trunc.set(bytes.subarray(pec), 22);
+    expect(readPes(trunc).stitches).toEqual(readPes(bytes).stitches);
+    const blockStart = 22 + 512;
+    const full = trunc;
+    const old = new Uint8Array(full.length - 4);
+    old.set(full.subarray(0, blockStart + 16), 0);
+    old.set(full.subarray(blockStart + 20), blockStart + 16);
     const len = (old[blockStart + 2] | (old[blockStart + 3] << 8) | (old[blockStart + 4] << 16)) - 4;
     old[blockStart + 2] = len & 0xff;
     old[blockStart + 3] = (len >> 8) & 0xff;
@@ -205,5 +217,18 @@ describe("PEC stitch-block header (20 bytes)", () => {
     const b = readPes(bytes);
     expect(a.stitches).toEqual(b.stitches);
     expect(a.stitches).toHaveLength(plan.stitches.length);
+  });
+
+  it("writes the full PES design section (CEmbOne + CSewSeg) that embroidery software reads", () => {
+    const pec = pecOffset(bytes);
+    expect(pec).toBeGreaterThan(22);
+    const text = String.fromCharCode(...bytes.subarray(12, pec));
+    expect(text).toContain("CEmbOne");
+    expect(text).toContain("CSewSeg");
+    // header v1: scale-to-fit 1, hoop 1, one block, then FFFF 0000 and the CEmbOne name
+    expect([...bytes.subarray(12, 22)]).toEqual([1, 0, 1, 0, 1, 0, 0xff, 0xff, 0, 0]);
+    // section ends with "no more blocks" (0000 0000) right before the PEC label
+    expect([...bytes.subarray(pec - 4, pec)]).toEqual([0, 0, 0, 0]);
+    expect(String.fromCharCode(...bytes.subarray(pec, pec + 3))).toBe("LA:");
   });
 });

@@ -111,6 +111,144 @@ class Bytes {
   fill(v: number, n: number) {
     for (let i = 0; i < n; i++) this.data.push(v);
   }
+  i32le(v: number) {
+    this.byte(v, v >> 8, v >> 16, v >> 24);
+  }
+  f32le(v: number) {
+    const b = new Uint8Array(new Float32Array([v]).buffer);
+    this.byte(...b);
+  }
+  /** Length-prefixed (16-bit) ASCII string, as in the PES section names. */
+  str16(s: string) {
+    this.i16le(s.length);
+    this.str(s);
+  }
+  patch16(at: number, v: number) {
+    this.data[at] = v & 0xff;
+    this.data[at + 1] = (v >> 8) & 0xff;
+  }
+  patch32(at: number, v: number) {
+    for (let k = 0; k < 4; k++) this.data[at + k] = (v >> (8 * k)) & 0xff;
+  }
+}
+
+/**
+ * The PES design section (version 1): `CEmbOne` (transform + size) and `CSewSeg` (the stitches as
+ * segments: stitch runs flag 0, jumps flag 1, each with its PEC colour index, then the colour log).
+ * Embroidery software (Wilcom, Hatch, PE-Design) reads this section; machines read the PEC block.
+ * Layout follows pyembroidery's PesWriter `write_version_1` (MIT).
+ */
+function writePesSection(out: Bytes, plan: StitchPlan, pecIndices: number[]) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const s of plan.stitches) {
+    if (s.type !== "stitch") continue;
+    minX = Math.min(minX, s.x);
+    maxX = Math.max(maxX, s.x);
+    minY = Math.min(minY, s.y);
+    maxY = Math.max(maxY, s.y);
+  }
+  const u = (mm: number) => mm * 10; // 0.1 mm
+  const width = u(maxX - minX);
+  const height = u(maxY - minY);
+
+  out.i16le(1); // scale to fit
+  out.i16le(1); // hoop 130 x 180
+  out.i16le(1); // one block object
+  out.i16le(0xffff);
+  out.i16le(0x0000);
+
+  // ---- CEmbOne ----
+  out.str16("CEmbOne");
+  out.fill(0, 16); // two empty bounding boxes (8 x int16)
+  const hoopW = 1300;
+  const hoopH = 1800;
+  const transX = 350 + hoopW / 2 - width / 2;
+  const transY = 100 + height + hoopH / 2 - height / 2;
+  out.f32le(1);
+  out.f32le(0);
+  out.f32le(0);
+  out.f32le(1);
+  out.f32le(transX);
+  out.f32le(transY);
+  out.i16le(1);
+  out.i16le(0);
+  out.i16le(0);
+  out.i16le(Math.trunc(width));
+  out.i16le(Math.trunc(height));
+  out.fill(0, 8);
+  const sectionCountAt = out.data.length;
+  out.i16le(0); // patched below
+  out.i16le(0xffff);
+  out.i16le(0x0000);
+
+  // ---- CSewSeg ----
+  out.str16("CSewSeg");
+  const ax = minX;
+  const ay = maxY; // pyembroidery: adjust by (left + cx, bottom + cy) = (minX, maxY)
+  const colorLog: [number, number][] = [];
+  let section = 0;
+  let prevColor = -1;
+  let block = 0;
+  let color = pecIndices[0] ?? 0;
+  let lastX = 0;
+  let lastY = 0;
+  let first = true;
+  const emit = (pts: [number, number][], flag: number) => {
+    if (!first) out.i16le(0x8003); // section end
+    first = false;
+    if (color !== prevColor) {
+      colorLog.push([section, color]);
+      prevColor = color;
+    }
+    out.i16le(flag);
+    out.i16le(color);
+    out.i16le(pts.length);
+    for (const [x, y] of pts) {
+      out.i16le(Math.trunc(u(x - ax)));
+      out.i16le(Math.trunc(u(y - ay)));
+    }
+    section++;
+  };
+  const st = plan.stitches;
+  let i = 0;
+  while (i < st.length) {
+    const t = st[i].type;
+    if (t === "colorChange") {
+      block++;
+      color = pecIndices[Math.min(block, pecIndices.length - 1)] ?? color;
+      i++;
+      continue;
+    }
+    if (t === "stitch") {
+      const pts: [number, number][] = [];
+      while (i < st.length && st[i].type === "stitch") {
+        pts.push([st[i].x, st[i].y]);
+        lastX = st[i].x;
+        lastY = st[i].y;
+        i++;
+      }
+      emit(pts, 0);
+    } else {
+      // jump / trim run: from the last needle point to where the run ends
+      let end = st[i];
+      while (i < st.length && (st[i].type === "jump" || st[i].type === "trim")) end = st[i++];
+      emit(
+        [
+          [lastX, lastY],
+          [end.x, end.y],
+        ],
+        1,
+      );
+    }
+  }
+  out.i16le(colorLog.length);
+  for (const [sec, c] of colorLog) {
+    out.i16le(sec);
+    out.i16le(c);
+  }
+  out.patch16(sectionCountAt, section);
+  out.i16le(0x0000);
+  out.i16le(0x0000); // no more blocks
 }
 
 function writeShort(out: Bytes, v: number) {
@@ -122,9 +260,10 @@ function writeLong(out: Bytes, v: number, flag: number) {
 }
 
 /**
- * Write a PES (version 1, truncated header: PEC block only) file with the design's real colours.
+ * Write a PES (version 1, full: PES design section + PEC block) file with the design's real colours.
  *
- * Layout: `#PES0001`, PEC offset (22), then a PEC block: label, the per-block palette indices
+ * Layout: `#PES0001`, PEC offset, the PES section (CEmbOne + CSewSeg, read by embroidery software
+ * such as Wilcom), then a PEC block (read by machines): label, the per-block palette indices
  * (nearest of the 64 Brother PEC colours, by CIEDE2000), stitch stream, then one 48x38 thumbnail
  * for the whole design plus one per colour block.
  *
@@ -147,8 +286,9 @@ export function writePes(plan: StitchPlan, options: WritePesOptions = {}): Uint8
 
   const out = new Bytes();
   out.str("#PES0001");
-  out.byte(0x16, 0, 0, 0); // PEC block offset
-  out.fill(0, 10);
+  out.i32le(0); // PEC block offset, patched below
+  writePesSection(out, plan, pecIndices);
+  out.patch32(8, out.data.length);
 
   // ---- PEC header (512 bytes) ----
   const label = (options.label ?? "Lilo").replace(/\.[^.]*$/, "").replace(/[^\x20-\x7e]/g, "_").slice(0, 8);

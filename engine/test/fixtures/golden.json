@@ -3,18 +3,18 @@
     "objects": 6,
     "stitches": 1374,
     "colorChanges": 1,
-    "pesSha256": "ae57a02eb4892f4425a4e84ff0bf294d22a5670ae948b3f10f4d3f03d2ad563d"
+    "pesSha256": "886eb559bbc318228029cd90a28990680e8308213ee1441056735c1f4ffc5934"
   },
   "badge": {
     "objects": 4,
     "stitches": 3795,
     "colorChanges": 2,
-    "pesSha256": "b7d6100d2b1edfd2fbf77a5d94a0d79fadba0bf779312b37ffda151c9cdaf3c2"
+    "pesSha256": "fbfa66c25cc0c0d84192a1b2b7e35058b011916da3db7c0e29170f41f4701044"
   },
   "thin-lines": {
     "objects": 6,
     "stitches": 849,
     "colorChanges": 0,
-    "pesSha256": "7f9b3a6189ee03ab07e04a7aaa8c4638867e7f433365268a50165dfa9a1abb3d"
+    "pesSha256": "81e7ee716d3017a13dc9838d0f462429505bd88c469f893beb7746d218e043b3"
   }
 }

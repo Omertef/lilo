@@ -1,26 +1,26 @@
 {
   "jk-10mm-builtin": {
-    "hash": "649df108f0e66f6c0c4623200a2d0d089ad5e73ff28d7acd4f3e7e89fb6c5da1",
+    "hash": "5622188bf2498029b4af647904fe258dd01452a6f0ee757e58825845b3a6df5b",
     "stitches": 291
   },
   "jk-10mm-custom": {
-    "hash": "2c0650fec04ece1b1816bb10e4d453a4f9abc3ca4df6403d5cad81e7b648a880",
+    "hash": "c823c48896a77fd883b2a9e9e2f75f2daa9710fcc99c1773cc6e60eae4872779",
     "stitches": 203
   },
   "jk-10mm-custom-premium": {
-    "hash": "2c0650fec04ece1b1816bb10e4d453a4f9abc3ca4df6403d5cad81e7b648a880",
+    "hash": "c823c48896a77fd883b2a9e9e2f75f2daa9710fcc99c1773cc6e60eae4872779",
     "stitches": 203
   },
   "kadwood-15mm-script": {
-    "hash": "e66d4bbf56b5ab41c1f9a41cc7d5dbdca6fad38f71a5162b634104d579eb251e",
+    "hash": "75fee919f7c0a07595518856b0023e3331f984f499240520d07adb71c06af274",
     "stitches": 1700
   },
   "monogram-3-lines": {
-    "hash": "ecd55856544e98892ca6ba118869e10244f7f9b7fbd165e97796503c2244f0ac",
+    "hash": "71d2572a2ffd8bd28b751343d5174ba9cadd152914476747730fa574db3ed649",
     "stitches": 2499
   },
   "arc-text": {
-    "hash": "82ebf3319043d5dfcff6adaf8fad17ad8e6d4b10c32d4a93826246c4942f4eab",
+    "hash": "d17e7f443e05b4905df409b73ca23bbcf0aa98d2874cbde986270c20f5ae6196",
     "stitches": 2532
   }
 }

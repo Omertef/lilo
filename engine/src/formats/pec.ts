@@ -9,14 +9,13 @@ import type { StitchPlan } from "../stitch/plan";
 import { FormatError } from "./io";
 import type { EmbPattern, EmbThread } from "./types";
 
-/** Offset of the PEC block inside the PES files `writePes` produces. */
-const PES_PEC_OFFSET = 22;
-
 export function writePec(plan: StitchPlan, options: WritePesOptions = {}): Uint8Array {
   const pes = writePes(plan, options);
-  const out = new Uint8Array(8 + pes.length - PES_PEC_OFFSET);
+  // the PEC block's offset is stored little-endian at bytes 8..11 of the PES
+  const at = pes[8] | (pes[9] << 8) | (pes[10] << 16) | (pes[11] << 24);
+  const out = new Uint8Array(8 + pes.length - at);
   out.set(new TextEncoder().encode("#PEC0001"), 0);
-  out.set(pes.subarray(PES_PEC_OFFSET), 8);
+  out.set(pes.subarray(at), 8);
   return out;
 }
 
