@@ -1,3 +1,4 @@
+import { extensionOf, withExtension } from "./fileName";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -97,8 +98,14 @@ export const tauriPlatform: Platform = {
   },
 
   async saveFile(suggestedName, bytes) {
-    const path = await save({ defaultPath: suggestedName });
-    if (!path) return null;
+    const ext = extensionOf(suggestedName);
+    const picked = await save({
+      defaultPath: suggestedName,
+      // a filter makes Windows add the extension when the name is retyped without it
+      filters: ext ? [{ name: ext.toUpperCase(), extensions: [ext] }] : undefined,
+    });
+    if (!picked) return null;
+    const path = withExtension(picked, ext);
     await writeFile(path, bytes);
     return path;
   },
