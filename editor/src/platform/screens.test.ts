@@ -84,8 +84,8 @@ describe("tauri platform: screens", () => {
     const call = open.mock.calls[0][0] as { defaultPath: string; filters: { extensions: string[] }[] };
     expect(call.defaultPath).toBe("/Users/me/Documents/Lilo");
     // one list that takes a project or any stitch file, then each kind on its own
-    expect(new Set(call.filters[0].extensions)).toEqual(new Set(["lilo", "pes", "pec", "dst", "exp", "jef", "vp3", "xxx", "u01", "hus", "vip", "tbf"]));
-    expect(call.filters[0].extensions).toHaveLength(12);
+    expect(new Set(call.filters[0].extensions)).toEqual(new Set(["lilo", "pes", "pec", "dst", "exp", "jef", "vp3", "xxx", "u01", "hus", "vip", "tbf", "sew", "tap"]));
+    expect(call.filters[0].extensions).toHaveLength(14);
     expect(invoke).toHaveBeenCalledWith("allow_project_path", { path: "/Users/me/Desktop/Crest.lilo" });
     expect(f).toMatchObject({ path: "/Users/me/Desktop/Crest.lilo", name: "Crest.lilo" });
     expect(Array.from(f!.bytes)).toEqual([9]);

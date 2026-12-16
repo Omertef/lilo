@@ -14,6 +14,8 @@ import { readTbf, writeTbf } from "./tbf";
 import { readU01, writeU01 } from "./u01";
 import { readVp3, writeVp3 } from "./vp3";
 import { readXxx, writeXxx } from "./xxx";
+import { readSew, writeSew } from "./sew";
+import { readTap, writeMon, writeTap } from "./tap";
 import { writePes } from "../pes/write";
 import { FORMATS, formatFromName, type ConvertWarning, type FormatExt, type FormatInfo } from "./types";
 
@@ -66,6 +68,12 @@ export function writeEmbroidery(plan: StitchPlan, to: string, options: WriteOpti
       return writeVip(p, { label: options.label });
     case "tbf":
       return writeTbf(p, { label: options.label });
+    case "sew":
+      return writeSew(p);
+    case "tap":
+      return writeTap(p);
+    case "mon":
+      return writeMon(p);
     case "gcode":
       return writeGcode(p, { label: options.label });
   }
@@ -106,7 +114,11 @@ export function readEmbroidery(bytes: Uint8Array, from: string): ReadResult {
                       ? readVip(bytes)
                       : ext === "tbf"
                         ? readTbf(bytes)
-                        : readU01(bytes);
+                        : ext === "sew"
+                          ? readSew(bytes)
+                          : ext === "tap"
+                            ? readTap(bytes)
+                            : readU01(bytes);
   } catch (e) {
     if (e instanceof FormatError) throw e;
     throw new FormatError(`This ${ext.toUpperCase()} file could not be read (${e instanceof Error ? e.message : "corrupt"}).`);

@@ -17,7 +17,7 @@ import {
 const needles = (p: StitchPlan): string[] => p.stitches.filter((s) => s.type === "stitch").map((s) => `${Math.round(s.x * 10)},${Math.round(s.y * 10)}`);
 const blockCount = (p: StitchPlan) => p.stitches.filter((s) => s.type === "colorChange").length + 1;
 
-const ALL: FormatExt[] = ["pes", "pec", "dst", "exp", "jef", "vp3", "xxx", "u01", "hus", "vip", "tbf"];
+const ALL: FormatExt[] = ["pes", "pec", "dst", "exp", "jef", "vp3", "xxx", "u01", "hus", "vip", "tbf", "sew", "tap"];
 
 describe("embroidery formats", () => {
   for (const name of ["sample", "islands"] as const) {
@@ -114,7 +114,7 @@ describe("embroidery formats", () => {
     expect(formatFromName(".pes")).toBe("pes");
     expect(formatFromName("a.zip")).toBeNull();
     expect(() => convert(new Uint8Array(10), "pes", "svg")).toThrow(/can't read or write/);
-    expect(FORMATS.map((f) => f.ext).sort()).toEqual([...ALL, "gcode"].sort());
+    expect(FORMATS.map((f) => f.ext).sort()).toEqual([...ALL, "gcode", "mon"].sort());
   });
 
   it("refuses to write an empty design", () => {
@@ -125,8 +125,8 @@ describe("embroidery formats", () => {
     const plan = samplePlan();
     for (const ext of ALL) {
       expect(() => readEmbroidery(new Uint8Array(0), ext), `${ext} empty`).toThrow(FormatError);
-      // EXP has no header, so any bytes are "valid" stitches
-      if (ext !== "exp") expect(() => readEmbroidery(new Uint8Array(40).fill(0x41), ext), `${ext} junk`).toThrow(FormatError);
+      // EXP and TAP have no header, so any bytes are "valid" stitches
+      if (ext !== "exp" && ext !== "tap") expect(() => readEmbroidery(new Uint8Array(40).fill(0x41), ext), `${ext} junk`).toThrow(FormatError);
       const good = writeEmbroidery(plan, ext, { jefDate: "20260101000000" });
       // truncation either throws a FormatError or yields a shorter pattern, but never anything else
       for (const cut of [10, 100, good.length >> 1]) {

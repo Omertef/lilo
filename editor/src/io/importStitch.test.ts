@@ -5,7 +5,7 @@ import { createInlineEngine } from "../engine/client";
 import { MAX_STITCH_FILE_BYTES, OPEN_EXTENSIONS, STITCH_EXTENSIONS, StitchImportError, UNREADABLE_MESSAGE, designFromStitches, isProjectFile, isStitchFile, readStitchFile } from "./importStitch";
 
 const engine = createInlineEngine();
-const FORMATS = ["pes", "dst", "jef", "vp3", "exp", "xxx", "u01", "pec", "hus", "vip", "tbf"] as const;
+const FORMATS = ["pes", "dst", "jef", "vp3", "exp", "xxx", "u01", "pec", "hus", "vip", "tbf", "sew", "tap"] as const;
 const file = (ext: string, name = "rooster") => ({ name: `${name}.${ext}`, bytes: designToEmbroidery(sampleDesign(), ext as never, { label: name }).bytes });
 const needles = (bytes: Uint8Array, ext: string) => readEmbroidery(bytes, ext).plan.stitches.filter((s) => s.type === "stitch");
 const brother = hoopFromSpec(HOOP_LIBRARY.find((h) => h.brand === "Brother")!);

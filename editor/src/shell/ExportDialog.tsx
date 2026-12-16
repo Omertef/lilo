@@ -18,12 +18,15 @@ export type ExportFormat = FormatExt | "png";
 /** Notes that replace the generic colour line for formats with something more to say. */
 const FORMAT_NOTES: Partial<Record<FormatExt, string>> = {
   hus: "Keeps thread colours, matched to the nearest of Husqvarna's 29.",
+  sew: "Older Janome machines. Keeps thread colours (nearest Janome SEW colour); up to 12 colours per file.",
+  tap: "Happy machines. Same stitches as DST, without the header.",
+  mon: "The summary file Happy machines show next to a TAP. Export it together with the TAP.",
   gcode: "Not a sewing machine file: a stitch path for CNC and plotter tools, with a pause at each colour change.",
 };
 
 /** Every format Lilo writes, PES first (the default), then the picture. */
 export const EXPORT_CHOICES: { id: ExportFormat; label: string; note: string }[] = [
-  ...(["pes", "dst", "jef", "vp3", "exp", "xxx", "u01", "pec", "hus", "vip", "tbf", "gcode"] as const).map((ext) => {
+  ...(["pes", "dst", "jef", "vp3", "exp", "xxx", "sew", "tap", "mon", "u01", "pec", "hus", "vip", "tbf", "gcode"] as const).map((ext) => {
     const f = FORMATS.find((x) => x.ext === ext)!;
     return {
       id: ext as ExportFormat,

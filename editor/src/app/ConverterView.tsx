@@ -9,7 +9,7 @@ import { useProject } from "../project/ProjectProvider";
 import { useEditor } from "../state/store";
 import { useApp } from "./AppContext";
 
-const TARGET_ORDER: ConvTarget[] = ["pes", "dst", "jef", "vp3", "exp", "xxx", "u01", "pec", "hus", "vip", "tbf", "gcode", "svg"];
+const TARGET_ORDER: ConvTarget[] = ["pes", "dst", "jef", "vp3", "exp", "xxx", "sew", "tap", "mon", "u01", "pec", "hus", "vip", "tbf", "gcode", "svg"];
 const targetLabel = (t: ConvTarget) => (t === "svg" ? "SVG (traced)" : (FORMATS.find((f) => f.ext === t)?.label ?? t.toUpperCase()));
 const sizeLabel = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 

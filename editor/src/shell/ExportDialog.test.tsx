@@ -34,7 +34,7 @@ describe("Export dialog", () => {
   it("lists every format with PES first and selected, then the PNG", async () => {
     const { dlg } = await open();
     const radios = within(dlg).getAllByRole("radio").filter((r) => r.closest(".format-list"));
-    expect(radios.map((r) => r.textContent!.slice(0, 3))).toEqual(["PES", "DST", "JEF", "VP3", "EXP", "XXX", "U01", "PEC", "HUS", "VIP", "TBF", "GCO", "PNG"]);
+    expect(radios.map((r) => r.textContent!.slice(0, 3))).toEqual(["PES", "DST", "JEF", "VP3", "EXP", "XXX", "SEW", "TAP", "MON", "U01", "PEC", "HUS", "VIP", "TBF", "GCO", "PNG"]);
     expect(radios[0].getAttribute("aria-checked")).toBe("true");
     expect(within(dlg).getByRole("button", { name: "Save PES" })).toBeTruthy();
     expect(new Set(EXPORT_CHOICES.map((c) => c.id))).toEqual(new Set([...FORMAT_EXTENSIONS, "png"]));

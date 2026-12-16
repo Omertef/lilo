@@ -178,7 +178,9 @@ function findPython(): { python: string; version: string } | { problem: string }
 }
 
 const found = findPython();
-const FMT_EXTS = FORMATS.filter((f) => f.ext !== "vip").map((f) => f.ext);
+// MON: a summary, no stitches. SEW: positions sit at the hoop origin (+18, -10 mm) and long designs
+// exceed its 12 colours; it is checked against Wilcom files in src/formats/sew-tap.test.ts.
+const FMT_EXTS = FORMATS.filter((f) => f.ext !== "vip" && f.ext !== "mon" && f.ext !== "sew").map((f) => f.ext);
 
 if ("problem" in found && !required) {
   // Not in describe.skipIf: vitest drops console output of a fully skipped file, and this must be seen.
@@ -284,6 +286,7 @@ describe.skipIf("problem" in found && !required)("pyembroidery cross-check", () 
       case "tbf":
         return { n: tr + cc, why: "plan trims + one before each colour change" };
       case "dst":
+      case "tap": // a TAP is a DST body
         return { n: tr, atLeast: jumpLegsOver(plan, 24), why: "plan trims, long plain jumps may add" };
       default:
         return { n: tr, why: "plan trims" };

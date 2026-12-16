@@ -36,7 +36,7 @@ export interface EmbPattern {
 }
 
 /** Extensions Lilo can write (lower case, no dot). All but `gcode` can be read too. */
-export const FORMAT_EXTENSIONS = ["pes", "dst", "exp", "jef", "vp3", "xxx", "u01", "pec", "hus", "vip", "tbf", "gcode"] as const;
+export const FORMAT_EXTENSIONS = ["pes", "dst", "exp", "jef", "vp3", "xxx", "u01", "pec", "hus", "vip", "tbf", "sew", "tap", "mon", "gcode"] as const;
 export type FormatExt = (typeof FORMAT_EXTENSIONS)[number];
 
 export interface FormatInfo {
@@ -72,6 +72,9 @@ export const FORMATS: readonly FormatInfo[] = [
   { ext: "hus", label: "Husqvarna Viking HUS", hasColors: true, canRead: true },
   { ext: "vip", label: "Pfaff/Viking VIP", hasColors: true, canRead: true },
   { ext: "tbf", label: "Tajima TBF", hasColors: true, canRead: true },
+  { ext: "sew", label: "Janome SEW", hasColors: true, canRead: true },
+  { ext: "tap", label: "Happy TAP", hasColors: false, canRead: true },
+  { ext: "mon", label: "Happy MON (TAP summary)", hasColors: false, canRead: false },
   { ext: "gcode", label: "G-code (stitch path)", hasColors: false, canRead: false },
 ];
 

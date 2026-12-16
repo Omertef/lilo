@@ -10,6 +10,10 @@ describe("designToEmbroidery", () => {
     for (const ext of FORMAT_EXTENSIONS) {
       const r = designToEmbroidery(design, ext, { label: "test" });
       expect(r.bytes.length, ext).toBeGreaterThan(100);
+      if (ext === "mon") {
+        expect(r.bytes.length).toBe(1024); // write-only summary of the TAP
+        continue;
+      }
       if (!READABLE_EXTENSIONS.includes(ext)) {
         // write-only (G-code): one G00 move per needle drop
         expect((new TextDecoder().decode(r.bytes).match(/^G00 X/gm) ?? []).length, ext).toBeGreaterThan(100);

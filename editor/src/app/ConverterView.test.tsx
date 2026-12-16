@@ -37,7 +37,7 @@ describe("convert: what a file is", () => {
     for (const n of ["a.txt", "a.lilo", "noextension", "a."]) expect(classifyInput(n)).toBe("unknown");
   });
   it("offers the formats an input can become, and the traced SVG for pictures only", () => {
-    expect(targetsFor("embroidery")).toHaveLength(12);
+    expect(targetsFor("embroidery")).toHaveLength(15);
     expect(targetsFor("embroidery")).toContain("gcode");
     expect(targetsFor("embroidery")).not.toContain("svg");
     expect(targetsFor("image", "a.png")).toContain("svg");
